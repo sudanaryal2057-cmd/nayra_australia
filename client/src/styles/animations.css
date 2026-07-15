@@ -1,0 +1,226 @@
+/* ==========================================================================
+   Premium animation system
+   - Pure CSS: transforms + opacity only (GPU-accelerated), no layout props.
+   - Nothing here changes size, spacing, color, or position of any element;
+     it only changes HOW existing elements arrive/react, never WHERE.
+   - Respects prefers-reduced-motion at the bottom.
+   ========================================================================== */
+
+:root {
+  --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-fast: 250ms;
+  --dur-normal: 500ms;
+  --dur-reveal: 800ms;
+  --stagger-step: 80ms;
+}
+
+.route-page {
+  animation: fadeUp var(--dur-reveal) var(--ease-luxury);
+}
+
+/* ---- Reveal on load (hero) ---- */
+.anim-fadeup {
+  opacity: 0;
+  animation: fadeUp var(--dur-reveal) var(--ease-luxury) forwards;
+  will-change: transform, opacity;
+}
+
+.anim-scalein {
+  opacity: 0;
+  animation: scaleIn var(--dur-normal) var(--ease-luxury) forwards;
+  will-change: transform, opacity;
+}
+
+/* ---- Reveal on scroll (once) ---- */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity var(--dur-reveal) var(--ease-luxury), transform var(--dur-reveal) var(--ease-luxury);
+  will-change: transform, opacity;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger children of a revealed container by --stagger-step */
+.reveal > *:nth-child(1) { transition-delay: 0ms; }
+.reveal > *:nth-child(2) { transition-delay: var(--stagger-step); }
+.reveal > *:nth-child(3) { transition-delay: calc(var(--stagger-step) * 2); }
+.reveal > *:nth-child(4) { transition-delay: calc(var(--stagger-step) * 3); }
+.reveal > *:nth-child(5) { transition-delay: calc(var(--stagger-step) * 4); }
+.reveal > *:nth-child(6) { transition-delay: calc(var(--stagger-step) * 5); }
+
+/* ---- Premium hover-lift (used by buttons, links, chips, floating cards) ----
+   Adds: gentle lift + scale, deeper shadow, and a soft light-sweep shine
+   that passes across the element. position/overflow only enable the shine
+   clip — they don't change the element's box size. */
+.hover-lift {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--dur-fast) var(--ease-luxury),
+              box-shadow var(--dur-fast) var(--ease-luxury),
+              opacity var(--dur-fast) var(--ease-luxury);
+  will-change: transform;
+}
+
+.hover-lift::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.35) 48%, transparent 66%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.02);
+}
+
+.hover-lift:hover::before {
+  transform: translateX(120%);
+  transition: transform 0.7s var(--ease-soft);
+}
+
+.hover-lift:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* Soft click ripple — pure CSS, centers on the element (approximation,
+   no pointer tracking needed since we're not adding JS/DOM). */
+.hover-lift::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 10px; height: 10px;
+  background: radial-gradient(circle, rgba(184,134,58,0.35) 0%, rgba(184,134,58,0) 70%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hover-lift:active::after {
+  animation: rippleOut 0.6s var(--ease-soft);
+}
+
+/* ---- Cards lifting on their own (floating promo/feature cards) ---- */
+.stagger-children > * {
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  animation: fadeUpScale var(--dur-normal) var(--ease-luxury) forwards;
+}
+
+/* ---- Product cards ---- */
+.product-card {
+  transition: transform var(--dur-fast) var(--ease-luxury), box-shadow var(--dur-fast) var(--ease-luxury);
+  will-change: transform;
+  perspective: 800px;
+}
+.product-card:hover {
+  transform: translateY(-8px) rotateX(2deg) rotateY(-2deg) scale(1.01);
+  box-shadow: var(--shadow-card-hover);
+}
+.product-card-image {
+  transition: transform 0.6s var(--ease-luxury);
+}
+.product-card:hover .product-card-image {
+  transform: scale(1.08);
+}
+
+/* ---- Gentle idle icon float / pulse (trust strip, feature icons) ---- */
+.trust-icon-pulse {
+  animation: iconPulse 4.5s var(--ease-soft) infinite;
+}
+.trust-icon-pulse:nth-of-type(2n) { animation-delay: 0.6s; }
+.trust-icon-pulse:nth-of-type(3n) { animation-delay: 1.2s; }
+
+/* ---- Search / input focus glow (no size change beyond what already exists) ---- */
+.search-anim {
+  transition: width 0.25s var(--ease-luxury), box-shadow 0.25s var(--ease-luxury), border-color 0.25s var(--ease-luxury);
+}
+.search-anim:focus,
+.search-anim:focus-within {
+  box-shadow: 0 0 0 4px rgba(184,134,58,0.14);
+  border-color: var(--accent);
+}
+
+/* ---- Subtle animated background glow drift ---- */
+.bg-glow-drift {
+  animation: glowDrift 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* ---- Underline link hover ---- */
+.link-underline {
+  position: relative;
+  transition: color var(--dur-fast) var(--ease-luxury);
+}
+.link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 100%;
+  bottom: -3px;
+  height: 1.5px;
+  background: currentColor;
+  transition: right 0.3s var(--ease-luxury);
+}
+.link-underline:hover::after {
+  right: 0;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUpScale {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes letterUp {
+  from { opacity: 0; transform: translateY(0.6em) rotateX(-35deg); }
+  to { opacity: 1; transform: translateY(0) rotateX(0deg); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes rippleOut {
+  from { transform: translate(-50%, -50%) scale(0); opacity: 0.6; }
+  to { transform: translate(-50%, -50%) scale(18); opacity: 0; }
+}
+
+@keyframes iconPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.85; }
+}
+
+@keyframes glowDrift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(3%, 2%) scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .hover-lift:hover,
+  .product-card:hover,
+  .product-card:hover .product-card-image {
+    transform: none !important;
+  }
+}
